@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#050914" />
+<meta name="description" content="Mobile-first interactive rocket science explorer with photorealistic vehicle cutaways, macro component inspectors, Thrust Lab simulation, staging ascent, and quiz." />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230ea5e9'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='36'%3E%F0%9F%9A%80%3C/text%3E%3C/svg%3E" />
+<title>Rocket Science: Immersive Exploration • Basics</title>
+<style>
+  :root {
+    --bg: #050914;
+    --panel: #0c1324;
+    --panel-2: #121c33;
+    --border: rgba(148, 163, 184, 0.18);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --cyan: #0ea5e9;
+    --cyan-glow: rgba(14, 165, 233, 0.45);
+    --amber: #f59e0b;
+    --emerald: #10b981;
+    --rose: #f43f5e;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #02050c;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+  }
+  .app-shell {
+    width: 100%;
+    max-width: 460px;
+    min-height: 100vh;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow-x: hidden;
+    box-shadow: 0 0 60px rgba(0,0,0,0.8);
+  }
+  header {
+    padding: 12px 14px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(5, 9, 20, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    position: sticky; top: 0; z-index: 40;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; overflow: hidden; }
+  .logo-box {
+    width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+    background: linear-gradient(135deg, #0ea5e9, #6366f1);
+    display: grid; place-items: center; font-size: 18px;
+    box-shadow: 0 4px 16px rgba(14, 165, 233, 0.35);
+  }
+  .brand > div { min-width: 0; }
+  .brand h1 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.05em; }
+  .brand p {
+    margin: 2px 0 0; font-size: 8.5px; color: var(--cyan);
+    font-family: ui-monospace, monospace; letter-spacing: 0.03em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .header-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+  .fx-btn {
+    padding: 4px 7px; border-radius: 999px;
+    background: rgba(14, 165, 233, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    color: #7dd3fc; font-size: 9px; font-weight: 800; letter-spacing: 0.04em;
+    font-family: ui-monospace, monospace; cursor: pointer;
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .fx-btn.off {
+    background: rgba(100, 116, 139, 0.15);
+    border-color: rgba(148, 163, 184, 0.25);
+    color: var(--muted);
+  }
+  .status-pill {
+    display: flex; align-items: center; gap: 4px;
+    padding: 4px 7px; border-radius: 999px;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    color: #34d399; font-size: 8.5px; font-weight: 700; letter-spacing: 0.04em;
+    font-family: ui-monospace, monospace;
+    white-space: nowrap;
+  }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px #10b981; }
+
+  main { flex: 1; padding: 10px 14px 86px; }
+  .tab-panel { display: none; animation: fadeIn 0.22s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .pill-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 8px; scrollbar-width: none; }
+  .pill-row::-webkit-scrollbar { display: none; }
+  .pill-btn {
+    flex: 1; white-space: nowrap;
+    padding: 9px 10px; border-radius: 12px;
+    background: var(--panel); border: 1px solid var(--border);
+    color: var(--muted); font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all 0.18s;
+  }
+  .pill-btn.active {
+    background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    color: #fff; border-color: transparent;
+    box-shadow: 0 4px 14px var(--cyan-glow);
+  }
+  .toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .seg-wrap {
+    flex: 1; display: flex; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 12px; padding: 3px;
+  }
+  .seg-btn {
+    flex: 1; padding: 7px 8px; border: none; border-radius: 9px;
+    background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer;
+    transition: all 0.18s;
+  }
+  .seg-btn.active { background: var(--cyan); color: #fff; }
+  .icon-btn {
+    padding: 8px 11px; border-radius: 11px;
+    background: var(--panel); border: 1px solid var(--border);
+    color: var(--text); font-size: 12px; font-weight: 600; cursor: pointer;
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  /* Rocket Stage Viewport — exact 9:16 match so zero pixels are cropped */
+  .stage-viewport {
+    position: relative;
+    width: 100%;
+    max-width: calc((100vh - 268px) * 9 / 16);
+    min-width: 260px;
+    aspect-ratio: 9 / 16;
+    margin: 0 auto;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #060b16;
+    border: 1px solid var(--border);
+    box-shadow: inset 0 0 40px rgba(0,0,0,0.65), 0 10px 30px rgba(0,0,0,0.45);
+    touch-action: manipulation;
+  }
+  .camera-layer {
+    position: absolute; inset: 0;
+    transform-origin: 0 0;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+    --zoom: 1;
+  }
+  .rocket-img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+    user-select: none; -webkit-user-drag: none;
+    transition: opacity 0.35s ease;
+  }
+  .rocket-img.hidden-view { opacity: 0; pointer-events: none; }
+
+  /* Subtle GPU-friendly cryogenic vapor mist drifting off the launchpad rocket */
+  .vapor-layer {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    z-index: 6;
+    overflow: hidden;
+    transition: opacity 0.35s ease;
+  }
+  .vapor-plume {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(226, 240, 255, 0.34) 0%, rgba(186, 224, 255, 0.16) 42%, transparent 74%);
+    will-change: transform, opacity;
+    filter: blur(6px);
+  }
+  .vapor-1 {
+    width: 34%; height: 8%;
+    left: 50%; top: 30%;
+    animation: vaporDriftRight 6.8s ease-in-out infinite;
+  }
+  .vapor-2 {
+    width: 38%; height: 9%;
+    left: 48%; top: 53%;
+    animation: vaporDriftRight 8.4s ease-in-out -2.6s infinite;
+  }
+  .vapor-3 {
+    width: 46%; height: 10%;
+    left: 27%; top: 84%;
+    background: radial-gradient(ellipse at center, rgba(226, 238, 255, 0.28) 0%, rgba(148, 195, 235, 0.14) 50%, transparent 76%);
+    animation: vaporPadRoll 9.2s ease-in-out -1.1s infinite;
+  }
+  .stage-viewport[data-v="saturn"] .vapor-1 { left: 48%; top: 47%; }
+  .stage-viewport[data-v="saturn"] .vapor-2 { left: 49%; top: 69%; }
+  .stage-viewport[data-v="saturn"] .vapor-3 { left: 26%; top: 87%; }
+  .stage-viewport[data-v="heavy"] .vapor-1 { left: 30%; top: 26%; animation-name: vaporDriftLeft; }
+  .stage-viewport[data-v="heavy"] .vapor-2 { left: 49%; top: 60%; }
+  .stage-viewport[data-v="heavy"] .vapor-3 { left: 30%; top: 75%; animation-name: vaporDriftLeft; }
+
+  @keyframes vaporDriftRight {
+    0% { transform: translate3d(-4%, 2%, 0) scaleX(0.75) scaleY(0.85); opacity: 0; }
+    18% { opacity: 0.55; }
+    72% { opacity: 0.3; }
+    100% { transform: translate3d(58%, -18%, 0) scaleX(1.5) scaleY(1.3); opacity: 0; }
+  }
+  @keyframes vaporDriftLeft {
+    0% { transform: translate3d(12%, 2%, 0) scaleX(0.75) scaleY(0.85); opacity: 0; }
+    18% { opacity: 0.5; }
+    72% { opacity: 0.28; }
+    100% { transform: translate3d(-52%, -14%, 0) scaleX(1.45) scaleY(1.25); opacity: 0; }
+  }
+  @keyframes vaporPadRoll {
+    0% { transform: translate3d(-16%, 4%, 0) scale(0.9); opacity: 0; }
+    25% { opacity: 0.5; }
+    75% { opacity: 0.32; }
+    100% { transform: translate3d(18%, -12%, 0) scale(1.38); opacity: 0; }
+  }
+
+  /* Hotspots counter-scaled so they NEVER blow up and block the rocket when zoomed! */
+  .hotspot {
+    position: absolute;
+    transform: translate(-50%, -50%) scale(calc(1 / var(--zoom, 1)));
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: rgba(14, 165, 233, 0.92);
+    border: 2px solid #fff;
+    color: #fff;
+    font-size: 12px; font-weight: 800;
+    display: grid; place-items: center;
+    cursor: pointer;
+    z-index: 12;
+    box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.7);
+    animation: pulseRing 2.1s infinite;
+    transition: transform 0.25s, background 0.2s, opacity 0.25s;
+    padding: 0;
+  }
+  .camera-layer.is-zoomed .hotspot:not(.selected) {
+    opacity: 0.35;
+  }
+  .hotspot.selected {
+    background: rgba(245, 158, 11, 0.94);
+    border-color: #fef3c7;
+    animation: none;
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.85);
+  }
+  /* Offset the selected pin slightly to the side when zoomed so the center of the rocket is 100% clear */
+  .camera-layer.is-zoomed .hotspot.selected {
+    transform: translate(calc(-50% + 30px / var(--zoom, 1)), calc(-50% - 16px / var(--zoom, 1))) scale(calc(0.92 / var(--zoom, 1)));
+  }
+  @keyframes pulseRing {
+    0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.75); }
+    70% { box-shadow: 0 0 0 10px rgba(14, 165, 233, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+  }
+
+  /* Clean subtle dashed reticle counter-scaled */
+  .reticle {
+    position: absolute;
+    width: 112px; height: 112px;
+    transform: translate(-50%, -50%) scale(calc(1 / var(--zoom, 1)));
+    border: 1.5px dashed rgba(56, 189, 248, 0.7);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 11;
+    display: none;
+  }
+  .reticle.show { display: block; animation: reticleSpin 16s linear infinite; }
+  @keyframes reticleSpin {
+    from { transform: translate(-50%, -50%) scale(calc(1 / var(--zoom, 1))) rotate(0deg); }
+    to { transform: translate(-50%, -50%) scale(calc(1 / var(--zoom, 1))) rotate(360deg); }
+  }
+
+  .zoom-hud {
+    position: absolute; right: 10px; top: 10px;
+    display: flex; flex-direction: column; gap: 6px; z-index: 20;
+  }
+  .zoom-btn {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: rgba(5, 9, 20, 0.78); backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    color: #fff; font-size: 14px; font-weight: 800; cursor: pointer;
+    display: grid; place-items: center;
+  }
+  .zoom-badge {
+    position: absolute; left: 10px; top: 10px; z-index: 20;
+    padding: 5px 10px; border-radius: 999px;
+    background: rgba(5, 9, 20, 0.8); backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    font-size: 9.5px; font-family: ui-monospace, monospace; color: #7dd3fc;
+    max-width: calc(100% - 62px);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .hint-bar {
+    margin-top: 8px;
+    padding: 7px 12px; border-radius: 12px;
+    background: rgba(12, 19, 36, 0.9);
+    border: 1px solid var(--border);
+    font-size: 10.5px; color: #cbd5e1; text-align: center;
+  }
+
+  /* Slide-Up Layer & Macro Cutaway Sheet */
+  .sheet-backdrop {
+    position: fixed; inset: 0; background: rgba(2, 6, 16, 0.42);
+    z-index: 48; display: none;
+  }
+  .sheet-backdrop.open { display: block; }
+  .bottom-sheet {
+    position: fixed; left: 50%; bottom: 0;
+    transform: translate(-50%, 105%);
+    width: 100%; max-width: 460px;
+    max-height: 58vh;
+    background: #0b1222;
+    border-top: 1px solid rgba(56, 189, 248, 0.4);
+    border-radius: 22px 22px 0 0;
+    z-index: 50;
+    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex; flex-direction: column;
+    box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.85);
+  }
+  .bottom-sheet.open { transform: translate(-50%, 0); }
+  .sheet-handle {
+    width: 42px; height: 4px; border-radius: 99px;
+    background: rgba(148, 163, 184, 0.4); margin: 10px auto 4px;
+  }
+  .sheet-scroll { overflow-y: auto; padding: 6px 16px 22px; }
+  .sheet-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+  .part-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 10px; font-weight: 800; letter-spacing: 0.08em;
+    color: var(--amber); font-family: ui-monospace, monospace;
+    background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35);
+    padding: 3px 8px; border-radius: 999px; margin-bottom: 5px;
+  }
+  .sheet-title { margin: 0; font-size: 18px; font-weight: 800; }
+  .sheet-close {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--panel-2);
+    color: #fff; font-size: 15px; cursor: pointer; flex-shrink: 0;
+  }
+  .nav-pills { display: flex; gap: 8px; margin-bottom: 12px; }
+  .nav-pills button {
+    flex: 1; padding: 7px 6px; border-radius: 10px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    color: #e2e8f0; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+
+  /* Macro Cutaway Inspector Box */
+  .inspector-box {
+    background: #070d1b;
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    border-radius: 16px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .inspector-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px; gap: 8px;
+  }
+  .mode-tabs {
+    display: flex; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 9px; padding: 2px;
+  }
+  .mode-tab {
+    border: none; background: transparent; color: var(--muted);
+    font-size: 10.5px; font-weight: 700; padding: 5px 9px; border-radius: 7px; cursor: pointer;
+  }
+  .mode-tab.active { background: var(--cyan); color: #fff; }
+  .layer-pill { font-size: 11px; font-weight: 700; color: #7dd3fc; font-family: ui-monospace, monospace; }
+
+  /* Photorealistic Macro Image Stage + Part-Matched FX Overlays */
+  .macro-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #040812;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    margin-bottom: 10px;
+    cursor: zoom-in;
+  }
+  .macro-img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+  }
+  .macro-fx {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    overflow: hidden;
+  }
+  /* Subtle sleek metallic glint for Fairing (part 1) */
+  .macro-fx[data-fx="fairing"]::before {
+    content: ""; position: absolute; inset: -10% -40%;
+    background: linear-gradient(110deg, transparent 40%, rgba(125, 211, 252, 0.14) 50%, transparent 60%);
+    animation: glintSweep 5.2s ease-in-out infinite;
+    will-change: transform;
+  }
+  @keyframes glintSweep {
+    0% { transform: translate3d(-45%, 0, 0); }
+    100% { transform: translate3d(55%, 0, 0); }
+  }
+  /* Subtle avionics telemetry scan line (part 2) */
+  .macro-fx[data-fx="avionics"]::before {
+    content: ""; position: absolute; left: 22%; right: 22%; height: 22%;
+    background: linear-gradient(180deg, transparent, rgba(56, 189, 248, 0.16), transparent);
+    animation: telemetryScan 4.2s ease-in-out infinite;
+    will-change: transform;
+  }
+  @keyframes telemetryScan {
+    0% { transform: translate3d(0, -110%, 0); opacity: 0; }
+    20% { opacity: 0.9; }
+    80% { opacity: 0.7; }
+    100% { transform: translate3d(0, 440%, 0); opacity: 0; }
+  }
+  /* Shimmering cryogenic LOX pool & cold mist (part 3) */
+  .macro-fx[data-fx="lox"]::before {
+    content: ""; position: absolute; left: 37%; right: 37%; top: 58%; bottom: 10%;
+    border-radius: 0 0 38% 38%;
+    background:
+      radial-gradient(circle at 30% 45%, rgba(186, 230, 253, 0.42) 0%, transparent 38%),
+      radial-gradient(circle at 72% 62%, rgba(56, 189, 248, 0.36) 0%, transparent 45%),
+      linear-gradient(180deg, rgba(224, 242, 254, 0.18), rgba(14, 165, 233, 0.25));
+    mix-blend-mode: screen;
+    animation: liquidShimmer 3.6s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+  }
+  .macro-fx[data-fx="lox"]::after {
+    content: ""; position: absolute; left: 36%; right: 36%; top: 44%; height: 24%;
+    background: radial-gradient(ellipse at center, rgba(224, 242, 254, 0.3) 0%, transparent 72%);
+    filter: blur(5px);
+    animation: coldMistRise 4.8s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+  /* Shimmering amber fuel pool (part 4) */
+  .macro-fx[data-fx="fuel"]::before {
+    content: ""; position: absolute; left: 40%; right: 40%; top: 49%; bottom: 18%;
+    border-radius: 8% 8% 32% 32%;
+    background:
+      radial-gradient(circle at 35% 40%, rgba(253, 186, 116, 0.35) 0%, transparent 46%),
+      radial-gradient(circle at 68% 68%, rgba(245, 158, 11, 0.32) 0%, transparent 42%);
+    mix-blend-mode: screen;
+    animation: liquidShimmer 4.1s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+  }
+  @keyframes liquidShimmer {
+    0% { transform: translate3d(-2%, 2%, 0) scaleY(0.96); opacity: 0.48; }
+    50% { transform: translate3d(2%, -1%, 0) scaleY(1.03); opacity: 0.85; }
+    100% { transform: translate3d(-1%, 1%, 0) scaleY(0.98); opacity: 0.56; }
+  }
+  @keyframes coldMistRise {
+    0% { transform: translate3d(0, 14%, 0) scaleX(0.9); opacity: 0; }
+    35% { opacity: 0.65; }
+    100% { transform: translate3d(6%, -22%, 0) scaleX(1.18); opacity: 0; }
+  }
+  /* Turbopump dual thermal pulse: hot orange left / frosty blue right (part 5) */
+  .macro-fx[data-fx="turbopump"]::before {
+    content: ""; position: absolute; left: 10%; width: 28%; top: 24%; bottom: 24%;
+    border-radius: 50%;
+    background: radial-gradient(circle at center, rgba(251, 146, 60, 0.52) 0%, rgba(239, 68, 68, 0.22) 48%, transparent 72%);
+    mix-blend-mode: screen;
+    filter: blur(6px);
+    animation: heatPulse 1.45s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+  }
+  .macro-fx[data-fx="turbopump"]::after {
+    content: ""; position: absolute; right: 8%; width: 28%; top: 22%; bottom: 22%;
+    border-radius: 50%;
+    background: radial-gradient(circle at center, rgba(186, 230, 253, 0.44) 0%, rgba(56, 189, 248, 0.18) 50%, transparent 74%);
+    mix-blend-mode: screen;
+    filter: blur(7px);
+    animation: cryoPulse 2.6s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+  }
+  /* Nozzle supersonic exhaust pulse + icy cooling channel shimmer (part 6) */
+  .macro-fx[data-fx="nozzle"]::before {
+    content: ""; position: absolute; left: 42%; width: 17%; top: 22%; bottom: 0%;
+    background: radial-gradient(ellipse at 50% 42%, rgba(255, 247, 214, 0.45) 0%, rgba(251, 146, 60, 0.28) 45%, transparent 75%);
+    mix-blend-mode: screen;
+    filter: blur(4px);
+    animation: exhaustPulse 0.9s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+  }
+  .macro-fx[data-fx="nozzle"]::after {
+    content: ""; position: absolute; left: 53%; width: 12%; top: 8%; bottom: 10%;
+    background: linear-gradient(180deg, rgba(186, 230, 253, 0.0), rgba(125, 211, 252, 0.38), rgba(186, 230, 253, 0.0));
+    mix-blend-mode: screen;
+    filter: blur(2px);
+    animation: coolFlow 2.2s linear infinite;
+    will-change: transform, opacity;
+  }
+  @keyframes heatPulse {
+    from { transform: scale(0.92); opacity: 0.45; }
+    to { transform: scale(1.1); opacity: 0.92; }
+  }
+  @keyframes cryoPulse {
+    from { transform: scale(0.94) translate3d(0, 2%, 0); opacity: 0.4; }
+    to { transform: scale(1.08) translate3d(2%, -3%, 0); opacity: 0.85; }
+  }
+  @keyframes exhaustPulse {
+    from { transform: scaleX(0.92) scaleY(0.97); opacity: 0.48; }
+    to { transform: scaleX(1.08) scaleY(1.03); opacity: 0.95; }
+  }
+  @keyframes coolFlow {
+    0% { transform: translate3d(0, -18%, 0); opacity: 0.2; }
+    50% { opacity: 0.8; }
+    100% { transform: translate3d(0, 18%, 0); opacity: 0.2; }
+  }
+
+  .macro-beacon {
+    position: absolute;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(245, 158, 11, 0.32);
+    border: 2.5px solid #fbbf24;
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.95);
+    pointer-events: none;
+    z-index: 4;
+    transition: left 0.38s cubic-bezier(0.22,1,0.36,1), top 0.38s cubic-bezier(0.22,1,0.36,1);
+  }
+  .macro-beacon::before {
+    content: "";
+    position: absolute; inset: -6px;
+    border-radius: 50%;
+    border: 2px solid rgba(251, 191, 36, 0.85);
+    animation: beaconRadar 1.75s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    will-change: transform, opacity;
+  }
+  .macro-beacon::after {
+    content: ""; position: absolute; inset: 5px; border-radius: 50%; background: #fff;
+  }
+  @keyframes beaconRadar {
+    0% { transform: scale(0.75); opacity: 0.95; }
+    100% { transform: scale(2.05); opacity: 0; }
+  }
+
+  .macro-actions {
+    position: absolute; right: 8px; bottom: 8px;
+    display: flex; gap: 6px; z-index: 5;
+  }
+  .macro-act-btn {
+    padding: 5px 8px; border-radius: 8px;
+    background: rgba(5, 9, 20, 0.82); backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    color: #f8fafc; font-size: 10.5px; font-weight: 700; cursor: pointer;
+    text-decoration: none;
+  }
+
+  .svg-stage {
+    width: 100%; height: 140px;
+    background: radial-gradient(circle at center, #0f1d38 0%, #050914 100%);
+    border-radius: 12px; overflow: hidden;
+    display: none; place-items: center;
+    margin-bottom: 10px;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  .peel-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .peel-row label { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .peel-row input[type=range] { flex: 1; accent-color: var(--cyan); }
+  .layer-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 12px;
+  }
+  .layer-name { font-size: 13px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+  .layer-desc { font-size: 12px; color: #cbd5e1; line-height: 1.45; margin: 0 0 8px; }
+  .spec-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .spec-item {
+    background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px; text-align: center;
+  }
+  .spec-k { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .spec-v { font-size: 11px; font-weight: 800; color: #7dd3fc; margin-top: 2px; font-family: ui-monospace, monospace; }
+
+  .fact-box {
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.28);
+    border-radius: 12px; padding: 10px 12px;
+    font-size: 12px; color: #d1fae5; line-height: 1.45;
+  }
+
+  /* Fullscreen Macro Zoom Lightbox */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 90;
+    background: rgba(2, 5, 14, 0.96);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: none; flex-direction: column;
+  }
+  .lightbox.open { display: flex; }
+  .lb-top {
+    padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .lb-title { font-size: 13px; font-weight: 800; color: #fff; }
+  .lb-canvas {
+    flex: 1; overflow: auto; display: grid; place-items: center; padding: 14px;
+  }
+  .lb-canvas img {
+    max-width: 100%; border-radius: 14px;
+    transition: transform 0.25s ease;
+    transform-origin: center center;
+  }
+  .lb-bar {
+    padding: 12px 16px 20px; display: flex; justify-content: center; gap: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .lb-btn {
+    padding: 9px 14px; border-radius: 10px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
+    text-decoration: none;
+  }
+  .lb-btn.active { background: var(--cyan); border-color: transparent; }
+
+  /* Generic Cards for Thrust / Staging / Quiz */
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 18px; padding: 14px; margin-bottom: 12px;
+  }
+  .card h2 { margin: 0 0 6px; font-size: 15px; font-weight: 800; }
+  .card p.sub { margin: 0 0 12px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+  .pad-box {
+    position: relative; height: 270px; border-radius: 16px; overflow: hidden;
+    background: linear-gradient(180deg, #030712 0%, #0b1834 68%, #1e293b 91%, #0f172a 100%);
+    border: 1px solid var(--border); margin-bottom: 12px;
+    display: flex; justify-content: center; align-items: flex-end;
+  }
+  .pad-deck {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 28px;
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    border-top: 1px solid rgba(148, 163, 184, 0.25);
+    z-index: 1;
+  }
+  #thrustCanvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .pad-rocket-wrap {
+    position: relative; width: 124px; height: 220px; z-index: 3;
+    transition: transform 2.2s cubic-bezier(0.32, 0, 0.67, 0);
+    margin-bottom: 14px;
+    will-change: transform;
+  }
+  .pad-rocket-wrap.liftoff { transform: translate3d(0, -320px, 0); }
+  .pad-rocket-wrap.shake { animation: padShake 0.14s infinite; }
+  @keyframes padShake {
+    0% { transform: translate3d(0, 0, 0); } 25% { transform: translate3d(-3px, 1px, 0); }
+    50% { transform: translate3d(3px, -1px, 0); } 75% { transform: translate3d(-2px, -1px, 0); }
+    100% { transform: translate3d(2px, 1px, 0); }
+  }
+  .pad-rocket-img {
+    width: 100%; height: 100%; object-fit: cover; border-radius: 10px;
+    mask-image: linear-gradient(180deg, transparent 0%, black 7%, black 92%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 7%, black 92%, transparent 100%);
+  }
+  /* CSS fallback flame shown only when FX animations are disabled */
+  .flame {
+    position: absolute; left: 50%; bottom: -24px; transform: translateX(-50%);
+    width: 24px; height: 0; border-radius: 50% 50% 50% 50% / 20% 20% 80% 80%;
+    background: linear-gradient(180deg, #fff 0%, #fbbf24 35%, #f97316 70%, transparent 100%);
+    filter: blur(2px); transition: height 0.2s; opacity: 0;
+  }
+  body.fx-off .flame.on { height: 50px; opacity: 1; }
+
+  .telemetry-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+  .tel-box {
+    background: #070d1b; border: 1px solid var(--border); border-radius: 12px;
+    padding: 9px 6px; text-align: center;
+  }
+  .tel-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .tel-val { font-size: 15.5px; font-weight: 800; font-family: ui-monospace, monospace; margin-top: 3px; }
+  .slider-group { margin-bottom: 10px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+  .slider-group input[type=range] { width: 100%; accent-color: var(--cyan); }
+  .primary-btn {
+    width: 100%; padding: 13px; border-radius: 14px; border: none;
+    background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    color: #fff; font-size: 14px; font-weight: 800; letter-spacing: 0.05em;
+    cursor: pointer; box-shadow: 0 6px 20px rgba(14, 165, 233, 0.35);
+  }
+
+  .flight-sky {
+    height: 175px; border-radius: 16px; position: relative; overflow: hidden;
+    background: linear-gradient(180deg, #02040a 0%, #0a1733 55%, #1d4ed8 100%);
+    border: 1px solid var(--border); margin-bottom: 12px;
+  }
+  .stage-badge {
+    position: absolute; left: 10px; top: 10px;
+    background: rgba(5,9,20,0.8); border: 1px solid rgba(56,189,248,0.4);
+    padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #7dd3fc;
+  }
+  .rocket-dot { position: absolute; bottom: 14px; left: 14px; font-size: 26px; transition: all 0.15s linear; }
+  .milestone-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .ms-item {
+    background: #070d1b; border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 10px; font-size: 11px; color: var(--muted);
+  }
+  .ms-item.reached { border-color: rgba(16,185,129,0.5); color: #6ee7b7; background: rgba(16,185,129,0.08); }
+
+  .flip-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .flip-card {
+    background: #070d1b; border: 1px solid var(--border); border-radius: 14px;
+    padding: 12px; cursor: pointer; min-height: 130px; transition: border-color 0.2s, transform 0.2s;
+  }
+  .flip-card:active { transform: scale(0.98); }
+  .flip-card.flipped { border-color: var(--cyan); background: #0d1930; }
+  .flip-tag { font-size: 9px; font-weight: 800; color: var(--amber); letter-spacing: 0.08em; font-family: ui-monospace, monospace; }
+  .flip-title { font-size: 14px; font-weight: 800; margin: 5px 0 6px; }
+  .flip-body { font-size: 11.5px; color: #cbd5e1; line-height: 1.45; }
+
+  .quiz-opt {
+    width: 100%; text-align: left; padding: 11px 12px; margin-bottom: 8px;
+    border-radius: 12px; background: #070d1b; border: 1px solid var(--border);
+    color: var(--text); font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .quiz-opt.correct { background: rgba(16,185,129,0.16); border-color: #10b981; color: #a7f3d0; }
+  .quiz-opt.wrong { background: rgba(244,63,94,0.16); border-color: #f43f5e; color: #fecdd3; }
+  .quiz-exp { font-size: 12px; color: #cbd5e1; background: rgba(14,165,233,0.1); border-left: 3px solid var(--cyan); padding: 9px 11px; border-radius: 8px; margin-top: 6px; }
+
+  nav.bottom-nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 460px;
+    background: rgba(7, 11, 22, 0.96); backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    padding: 8px 8px 12px; z-index: 40;
+  }
+  .nav-btn {
+    background: transparent; border: none; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 700; cursor: pointer; padding: 6px 4px; border-radius: 12px;
+  }
+  .nav-btn.active { color: var(--cyan); background: rgba(14, 165, 233, 0.12); }
+  .nav-icon { font-size: 18px; line-height: 1; }
+
+  /* Battery-friendly FX OFF toggle & reduced motion support */
+  body.fx-off .vapor-layer,
+  body.fx-off .macro-fx { opacity: 0 !important; }
+  body.fx-off *,
+  body.fx-off *::before,
+  body.fx-off *::after {
+    animation-play-state: paused !important;
+  }
+  body.fx-off .reticle.show { animation: none; }
+  body.fx-off .macro-beacon::before { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) {
+    .vapor-layer, .macro-fx { opacity: 0 !important; }
+    .vapor-plume, .macro-fx::before, .macro-fx::after, .macro-beacon::before, .hotspot, .reticle.show { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header>
+    <div class="brand">
+      <div class="logo-box">🚀</div>
+      <div>
+        <h1>ROCKET SCIENCE</h1>
+        <p>IMMERSIVE EXPLORATION • BASICS</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="fx-btn" id="btnFx" title="Toggle visual effects">✨ FX ON</button>
+      <div class="status-pill"><span class="status-dot"></span>OFFLINE</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: ANATOMY -->
+    <section id="tab-anatomy" class="tab-panel active">
+      <div class="pill-row" id="vehiclePills">
+        <button class="pill-btn active" data-v="modern">Modern Orbital</button>
+        <button class="pill-btn" data-v="saturn">Saturn V</button>
+        <button class="pill-btn" data-v="heavy">Heavy-Lift</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="seg-wrap">
+          <button class="seg-btn active" id="btnExterior">Exterior</button>
+          <button class="seg-btn" id="btnCutaway">Cutaway</button>
+        </div>
+        <button class="icon-btn" id="btnUpload">📷 Upload</button>
+        <input type="file" id="fileInput" accept="image/*" hidden />
+      </div>
+
+      <div class="stage-viewport" id="viewport" data-v="modern">
+        <div class="zoom-badge" id="zoomBadge">1.0× • TAP 1–6 TO ZOOM</div>
+        <div class="zoom-hud">
+          <button class="zoom-btn" id="zoomIn" title="Zoom In">+</button>
+          <button class="zoom-btn" id="zoomOut" title="Zoom Out">−</button>
+          <button class="zoom-btn" id="zoomReset" title="Reset Zoom">1×</button>
+        </div>
+
+        <div class="camera-layer" id="cameraLayer">
+          <img id="imgExterior" class="rocket-img" src="images/modern-exterior.png" alt="Rocket Exterior" />
+          <img id="imgCutaway" class="rocket-img hidden-view" src="images/modern-cutaway.png" alt="Rocket Cutaway" />
+          <div class="vapor-layer" aria-hidden="true">
+            <div class="vapor-plume vapor-1"></div>
+            <div class="vapor-plume vapor-2"></div>
+            <div class="vapor-plume vapor-3"></div>
+          </div>
+          <div class="reticle" id="reticle"></div>
+          <div id="hotspotLayer"></div>
+        </div>
+      </div>
+      <div class="hint-bar">Tap any number (1–6) to zoom in &amp; open the photorealistic macro cutaway</div>
+    </section>
+
+    <!-- TAB 2: THRUST LAB -->
+    <section id="tab-thrust" class="tab-panel">
+      <div class="card">
+        <h2>Thrust-to-Weight Lab</h2>
+        <p class="sub">A rocket lifts off only when <strong>Thrust &gt; Weight</strong> (TWR &gt; 1.0). Adjust burn rate, exhaust speed, and mass, then fire the engines.</p>
+        <div class="pad-box" id="padBox">
+          <div class="pad-deck"></div>
+          <div class="pad-rocket-wrap" id="padRocketWrap">
+            <img id="padRocketImg" class="pad-rocket-img" src="images/modern-exterior.png" alt="Launch Test Vehicle" />
+            <div class="flame" id="padFlame"></div>
+          </div>
+          <canvas id="thrustCanvas"></canvas>
+        </div>
+        <div class="telemetry-grid">
+          <div class="tel-box"><div class="tel-label">Thrust</div><div class="tel-val" id="telThrust" style="color:#38bdf8">7,595 kN</div></div>
+          <div class="tel-box"><div class="tel-label">Weight</div><div class="tel-val" id="telWeight" style="color:#fbbf24">5,386 kN</div></div>
+          <div class="tel-box"><div class="tel-label">TWR</div><div class="tel-val" id="telTwr" style="color:#34d399">1.41</div></div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>Fuel Burn Rate (ṁ)</span><strong id="valBurn">2,450 kg/s</strong></div>
+          <input type="range" id="slBurn" min="800" max="4500" step="50" value="2450" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>Exhaust Velocity (vₑ)</span><strong id="valVel">3,100 m/s</strong></div>
+          <input type="range" id="slVel" min="2000" max="4500" step="50" value="3100" />
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>Rocket Wet Mass</span><strong id="valMass">549 tons</strong></div>
+          <input type="range" id="slMass" min="200" max="1200" step="10" value="549" />
+        </div>
+        <button class="primary-btn" id="btnLaunch">🔥 LAUNCH TEST</button>
+        <p id="launchMsg" style="text-align:center; font-size:12px; margin:10px 0 0; color:#94a3b8;">Ready on pad.</p>
+      </div>
+    </section>
+
+    <!-- TAB 3: STAGING -->
+    <section id="tab-staging" class="tab-panel">
+      <div class="card">
+        <h2>Multi-Stage Ascent to Orbit</h2>
+        <p class="sub">Scrub altitude from 0 km to 200 km LEO to see why rockets drop empty tanks instead of carrying dead weight to orbit.</p>
+        <div class="flight-sky">
+          <div class="stage-badge" id="stageStatus">PAD • T+0s</div>
+          <div class="rocket-dot" id="flightRocket">🚀</div>
+        </div>
+        <div class="telemetry-grid">
+          <div class="tel-box"><div class="tel-label">Altitude</div><div class="tel-val" id="stAlt">0 km</div></div>
+          <div class="tel-box"><div class="tel-label">Velocity</div><div class="tel-val" id="stVel">0.0 km/s</div></div>
+          <div class="tel-box"><div class="tel-label">Active Stage</div><div class="tel-val" id="stStage">Stage 1</div></div>
+        </div>
+        <div class="slider-group">
+          <div class="slider-head"><span>Mission Timeline</span><strong id="stPct">0%</strong></div>
+          <input type="range" id="slFlight" min="0" max="100" value="0" />
+        </div>
+        <button class="primary-btn" id="btnAutoFly">▶ AUTO-FLY TO ORBIT</button>
+        <div class="milestone-list">
+          <div class="ms-item" id="ms1">⚡ Max-Q (14 km)</div>
+          <div class="ms-item" id="ms2">✂️ Stage 1 Sep (72 km)</div>
+          <div class="ms-item" id="ms3">🛡️ Fairing Jettison (110 km)</div>
+          <div class="ms-item" id="ms4">🛰️ LEO Insertion (200 km)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Tsiolkovsky Rocket Equation</h2>
+        <p class="sub" style="font-family:ui-monospace,monospace; color:#7dd3fc;">Δv = vₑ × ln(m₀ / m_f)</p>
+        <div class="slider-group">
+          <div class="slider-head"><span>Mass Ratio (Wet / Dry)</span><strong id="eqRatio">8.0×</strong></div>
+          <input type="range" id="slRatio" min="2" max="20" step="0.5" value="8" />
+        </div>
+        <div class="fact-box">
+          Estimated <strong>Delta-v (Δv)</strong>: <strong id="eqDv" style="font-size:15px; color:#fff;">6,862 m/s</strong><br/>
+          <span style="font-size:11px; color:#a7f3d0;">Reaching Low Earth Orbit requires ~9,300 m/s of Δv—which is why single-stage rockets struggle and staging is essential.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PROPELLANTS & QUIZ -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="card">
+        <h2>Propellant Comparison (Tap to Flip)</h2>
+        <div class="flip-grid">
+          <div class="flip-card" data-flipped="0">
+            <div class="flip-tag">SOLID ROCKET</div>
+            <div class="flip-title">APCP Composite</div>
+            <div class="flip-body front">Simple, immense liftoff thrust, storable for years. Used on side boosters.</div>
+            <div class="flip-body back" style="display:none;"><strong>Trade-off:</strong> Once ignited, it cannot be throttled down or shut off! Lower efficiency (Isp ~265 s).</div>
+          </div>
+          <div class="flip-card" data-flipped="0">
+            <div class="flip-tag">LIQUID CRYOGENIC</div>
+            <div class="flip-title">RP-1 / LH2 / CH4</div>
+            <div class="flip-body front">Pumped liquids burned with LOX (−183°C). Throttleable, restartable, reusable.</div>
+            <div class="flip-body back" style="display:none;"><strong>Trade-off:</strong> Complex turbopumps &amp; plumbing, but high efficiency (Isp 310–450 s).</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Flight Readiness Check (5 Questions)</h2>
+        <div id="quizContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slide-Up Macro Cutaway & Layer Inspector Sheet -->
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <div class="bottom-sheet" id="bottomSheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-scroll">
+      <div class="sheet-top">
+        <div>
+          <div class="part-badge" id="shBadge">PART 1 OF 6 • 3 LAYERS</div>
+          <h3 class="sheet-title" id="shTitle">Payload Fairing</h3>
+        </div>
+        <button class="sheet-close" id="shClose">✕</button>
+      </div>
+
+      <div class="nav-pills">
+        <button id="shPrev">← Prev</button>
+        <button id="shToggleCut">Toggle Rocket Cutaway</button>
+        <button id="shNext">Next →</button>
+      </div>
+
+      <div class="inspector-box">
+        <div class="inspector-head">
+          <div class="mode-tabs">
+            <button class="mode-tab active" id="modeMacro">📸 Macro Photo</button>
+            <button class="mode-tab" id="modeDiagram">📐 Diagram</button>
+          </div>
+          <span class="layer-pill" id="shLayerCount">Layer 1 / 3</span>
+        </div>
+
+        <!-- Photorealistic Macro Cutaway Stage -->
+        <div class="macro-stage" id="macroStage">
+          <img id="macroImg" class="macro-img" src="images/macro-1-fairing.png" alt="Macro Cutaway" />
+          <div class="macro-fx" id="macroFx" data-fx="fairing" aria-hidden="true"></div>
+          <div class="macro-beacon" id="macroBeacon"></div>
+          <div class="macro-actions">
+            <button class="macro-act-btn" id="btnMacroZoom">🔍 Zoom</button>
+            <a class="macro-act-btn" id="btnMacroSave" href="images/macro-1-fairing.png" download="macro-1-fairing.png">⬇ Save</a>
+            <button class="macro-act-btn" id="btnMacroSwap">📷 Swap</button>
+          </div>
+          <input type="file" id="macroFileInput" accept="image/*" hidden />
+        </div>
+
+        <!-- Vector Diagram Stage (optional toggle) -->
+        <div class="svg-stage" id="shSvg"></div>
+
+        <div class="peel-row">
+          <label for="peelSlider">Peel Layers</label>
+          <input type="range" id="peelSlider" min="0" max="2" step="1" value="0" />
+        </div>
+        <div class="layer-card">
+          <div class="layer-name" id="shLayerName">1. Outer Carbon-Epoxy Thermal Skin</div>
+          <p class="layer-desc" id="shLayerDesc"></p>
+          <div class="spec-grid">
+            <div class="spec-item"><div class="spec-k">Thickness</div><div class="spec-v" id="spThick">4 mm</div></div>
+            <div class="spec-item"><div class="spec-k">Temp</div><div class="spec-v" id="spTemp">950°C</div></div>
+            <div class="spec-item"><div class="spec-k">Pressure</div><div class="spec-v" id="spPress">1.5 bar</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fact-box" id="shFact"></div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Macro Zoom Lightbox -->
+  <div class="lightbox" id="lightbox">
+    <div class="lb-top">
+      <div class="lb-title" id="lbTitle">Macro Cutaway Inspector</div>
+      <button class="sheet-close" id="lbClose">✕</button>
+    </div>
+    <div class="lb-canvas">
+      <img id="lbImg" src="" alt="Zoomed Macro Cutaway" />
+    </div>
+    <div class="lb-bar">
+      <button class="lb-btn active" id="lbZ1">1×</button>
+      <button class="lb-btn" id="lbZ2">2×</button>
+      <button class="lb-btn" id="lbZ3">3×</button>
+      <a class="lb-btn" id="lbDownload" download="macro-cutaway.png">⬇ Download PNG</a>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="anatomy"><span class="nav-icon">🛸</span>Anatomy</button>
+    <button class="nav-btn" data-tab="thrust"><span class="nav-icon">🔥</span>Thrust Lab</button>
+    <button class="nav-btn" data-tab="staging"><span class="nav-icon">📊</span>Staging</button>
+    <button class="nav-btn" data-tab="quiz"><span class="nav-icon">✅</span>Quiz</button>
+  </nav>
+</div>
+
+<script>
+const VEHICLES = {
+  modern: {
+    name: "Modern Orbital",
+    ext: "images/modern-exterior.png",
+    cut: "images/modern-cutaway.png",
+    nozzleY: 0.90,
+    coords: [
+      { x: 50, y: 17 }, { x: 50, y: 26 }, { x: 50, y: 50 },
+      { x: 50, y: 67 }, { x: 50, y: 81 }, { x: 50, y: 89 }
+    ]
+  },
+  saturn: {
+    name: "Saturn V",
+    ext: "images/saturn-exterior.png",
+    cut: "images/saturn-cutaway.png",
+    nozzleY: 0.92,
+    coords: [
+      { x: 50, y: 22 }, { x: 50, y: 38 }, { x: 50, y: 65 },
+      { x: 50, y: 78 }, { x: 50, y: 85 }, { x: 50, y: 91 }
+    ]
+  },
+  heavy: {
+    name: "Heavy-Lift",
+    ext: "images/heavy-exterior.png",
+    cut: "images/heavy-cutaway.png",
+    nozzleY: 0.83,
+    coords: [
+      { x: 50, y: 15 }, { x: 50, y: 21 }, { x: 50, y: 29 },
+      { x: 50, y: 49 }, { x: 50, y: 76 }, { x: 50, y: 82 }
+    ]
+  }
+};
+
+const PARTS = [
+  {
+    id: 1, title: "Payload Fairing",
+    fx: "fairing",
+    macro: "images/macro-1-fairing.png",
+    fact: "Once above 110 km (near-vacuum), the fairing splits in two and falls away so the rocket stops carrying unnecessary weight.",
+    layers: [
+      { name: "1. Outer Carbon-Epoxy Thermal Skin", desc: "Aerodynamic nose shell that slices through supersonic air and resists frictional heating during Max-Q.", thick: "4 mm", temp: "950°C", press: "1.5 bar", pin: { x: 26, y: 40 } },
+      { name: "2. Aluminum Honeycomb Core", desc: "Ultra-light hexagonal sandwich layer that absorbs structural buckling loads without adding heavy mass.", thick: "25 mm", temp: "120°C", press: "1.0 bar", pin: { x: 61, y: 25 } },
+      { name: "3. Acoustic Foam & Satellite Payload", desc: "Sound-absorbing blankets protect delicate solar panels and optics from 145 dB launchpad acoustic vibrations.", thick: "60 mm", temp: "22°C", press: "1.0 bar", pin: { x: 54, y: 50 } }
+    ]
+  },
+  {
+    id: 2, title: "Avionics & Guidance Bay",
+    fx: "avionics",
+    macro: "images/macro-2-avionics.png",
+    fact: "Flight computers run triple-redundant voting: three independent processors calculate steering simultaneously so one cosmic-ray bit flip cannot crash the mission.",
+    layers: [
+      { name: "1. EMI-Shielded Alloy Hull", desc: "Faraday cage aluminum-lithium ring blocks lightning and RF interference from corrupting telemetry.", thick: "6 mm", temp: "85°C", press: "1.0 bar", pin: { x: 18, y: 55 } },
+      { name: "2. Triple-Redundant Flight Computers & Gyros", desc: "Shock-mounted CPUs, ring-laser gyroscopes, and GPS/INS navigation sensors steer the vehicle.", thick: "180 mm", temp: "35°C", press: "1.0 bar", pin: { x: 40, y: 36 } },
+      { name: "3. Flight Termination & Power Bus", desc: "Dedicated lithium-ion battery packs and encrypted range-safety transponders.", thick: "95 mm", temp: "28°C", press: "1.0 bar", pin: { x: 70, y: 58 } }
+    ]
+  },
+  {
+    id: 3, title: "LOX Cryogenic Tank",
+    fx: "lox",
+    macro: "images/macro-3-lox.png",
+    fact: "Because space has no oxygen, rockets carry their own liquid oxygen chilled to −183°C—making up ~70% of the entire vehicle's liftoff mass!",
+    layers: [
+      { name: "1. Friction-Stir Welded Al-Li Wall", desc: "Thin pressurized structural cylinder that acts as both the rocket's skin and propellant tank wall.", thick: "4.5 mm", temp: "−183°C", press: "3.5 bar", pin: { x: 35, y: 46 } },
+      { name: "2. Internal Anti-Slosh Baffles", desc: "Perforated metal rings prevent hundreds of tons of liquid oxygen from sloshing and destabilizing steering.", thick: "12 mm", temp: "−183°C", press: "3.5 bar", pin: { x: 49, y: 38 } },
+      { name: "3. Sub-Cooled Liquid Oxygen Core", desc: "Densified pale-blue cryogenic oxidizer kept pressurized with helium or autogenous oxygen gas.", thick: "Full Bore", temp: "−207°C", press: "4.0 bar", pin: { x: 49, y: 74 } },
+      { name: "4. COPV Helium Pressurization Bottles", desc: "Carbon-overwrapped pressure vessels store ultra-high-pressure gas to backfill empty tank volume as LOX drains.", thick: "16 mm", temp: "−190°C", press: "300 bar", pin: { x: 58, y: 34 } }
+    ]
+  },
+  {
+    id: 4, title: "Main Fuel Tank (RP-1 / CH₄)",
+    fx: "fuel",
+    macro: "images/macro-4-fuel.png",
+    fact: "A rocket's fuel tank wall is proportionally thinner than an aluminum soda can—it stays rigid partly because of internal pressurization.",
+    layers: [
+      { name: "1. Isogrid Structural Tank Wall", desc: "Precision-milled triangular grid wall engineered to survive 4G axial launch compression.", thick: "5 mm", temp: "−161°C", press: "3.2 bar", pin: { x: 43, y: 31 } },
+      { name: "2. Vortex Suppressor & Feed Screen", desc: "Stops whirlpools at the bottom drain so gas bubbles never enter the turbopump and cause cavitation.", thick: "15 mm", temp: "−161°C", press: "3.4 bar", pin: { x: 50, y: 81 } },
+      { name: "3. Refined Fuel & Central LOX Downcomer", desc: "High-energy RP-1 kerosene or liquid methane surrounding the insulated central LOX transfer pipe.", thick: "Full Bore", temp: "−161°C", press: "3.6 bar", pin: { x: 50, y: 59 } }
+    ]
+  },
+  {
+    id: 5, title: "Turbopump Assembly",
+    fx: "turbopump",
+    macro: "images/macro-5-turbopump.png",
+    fact: "A single rocket turbopump spins at 30,000+ RPM and delivers tens of thousands of horsepower—enough to empty a backyard swimming pool in ~3 seconds.",
+    layers: [
+      { name: "1. High-Pressure Inconel Casing", desc: "Nickel-chromium superalloy housing contains extreme pressures exceeding 300 atmospheres.", thick: "18 mm", temp: "650°C", press: "320 bar", pin: { x: 47, y: 27 } },
+      { name: "2. Preburner & Hot-Gas Turbine", desc: "Burns a small fraction of propellant to spin the turbine blades at 35,000 RPM.", thick: "42 mm", temp: "820°C", press: "280 bar", pin: { x: 26, y: 49 } },
+      { name: "3. Cryogenic Impeller & Shaft Seals", desc: "Pumps ice-cold fuel and oxidizer on the same shaft as a fiery turbine, separated by helium purge seals.", thick: "65 mm", temp: "−183°C", press: "350 bar", pin: { x: 78, y: 50 } }
+    ]
+  },
+  {
+    id: 6, title: "De Laval Engine Nozzle",
+    fx: "nozzle",
+    macro: "images/macro-6-nozzle.png",
+    fact: "Exhaust gases burn at ~3,300°C—hotter than the melting point of steel. Freezing rocket fuel flows through tiny tubes inside the nozzle wall to keep it from melting!",
+    layers: [
+      { name: "1. Structural Jacket & Stiffening Bands", desc: "Outer superalloy shell holds the bell shape against supersonic exhaust pressure.", thick: "3.5 mm", temp: "450°C", press: "15 bar", pin: { x: 40, y: 65 } },
+      { name: "2. Regenerative Cooling Channels", desc: "Hundreds of microscopic copper-alloy channels circulate −160°C fuel through the nozzle wall before combustion.", thick: "2.2 mm", temp: "−120°C", press: "260 bar", pin: { x: 59, y: 54 } },
+      { name: "3. Copper Throat & Supersonic Core", desc: "Converging-diverging throat accelerates hot exhaust past Mach 1 at the pinch point and Mach 3–4 at the exit.", thick: "1.2 mm", temp: "3,300°C", press: "100 bar", pin: { x: 49, y: 35 } }
+    ]
+  }
+];
+
+const QUIZ = [
+  { q: "1. Why doesn't a liquid rocket engine nozzle melt at 3,300°C?", opts: ["It is made of solid diamond", "Cold fuel flows through regenerative cooling channels inside the wall", "Space air cools it down on the pad"], ans: 1, exp: "Regenerative cooling pumps cryogenic fuel through tiny wall channels to absorb heat before burning it." },
+  { q: "2. What must a rocket's Thrust-to-Weight Ratio (TWR) be to lift off?", opts: ["Less than 0.5", "Exactly 1.0", "Greater than 1.0"], ans: 2, exp: "TWR > 1.0 means upward thrust exceeds downward gravitational weight, producing net upward acceleration." },
+  { q: "3. What is the main purpose of anti-slosh baffles inside the LOX tank?", opts: ["To freeze the fuel solid", "To stop liquid movement from destabilizing rocket steering", "To generate electricity"], ans: 1, exp: "Sloshing propellant can shift the center of mass violently and cause the rocket to tumble." },
+  { q: "4. Why do orbital rockets use multiple stages?", opts: ["To drop heavy empty tanks and increase total Delta-v", "Because one engine cannot burn for 2 minutes", "To look taller on the pad"], ans: 0, exp: "Dropping empty dry mass improves the mass ratio (m₀/m_f) in the Tsiolkovsky Rocket Equation." },
+  { q: "5. Which is a key advantage of Liquid Cryogenic engines over Solid Rocket Boosters?", opts: ["Simpler with zero moving parts", "Can be throttled, shut down, and restarted in flight", "No oxidizer needed"], ans: 1, exp: "Liquid engines control flow via valves and turbopumps, enabling precise orbital insertion and booster landings." }
+];
+
+let currentVehicle = "modern";
+let isCutaway = false;
+let selectedPartIdx = null;
+let zoomScale = 1;
+let peelIdx = 0;
+let inspectorMode = "macro"; // 'macro' | 'diagram'
+let fxEnabled = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// FX Toggle
+function applyFxState() {
+  document.body.classList.toggle("fx-off", !fxEnabled);
+  const btn = document.getElementById("btnFx");
+  btn.classList.toggle("off", !fxEnabled);
+  btn.textContent = fxEnabled ? "✨ FX ON" : "FX OFF";
+  if (fxEnabled && activeTab === "thrust") startThrustCanvasLoop();
+}
+document.getElementById("btnFx").onclick = () => {
+  fxEnabled = !fxEnabled;
+  applyFxState();
+};
+
+// IndexedDB for custom uploaded photos
+let db = null;
+try {
+  const dbReq = indexedDB.open("RocketSciencePhotosDB_v2", 1);
+  dbReq.onupgradeneeded = e => e.target.result.createObjectStore("photos");
+  dbReq.onsuccess = e => { db = e.target.result; loadVehicleImages(); };
+  dbReq.onerror = () => {};
+} catch (_) {}
+
+function getPhotoKey(v, cut) { return `${v}-${cut ? "cutaway" : "exterior"}`; }
+function getMacroKey(partId) { return `macro-${partId}`; }
+
+function tryExtensions(imgEl, basePath, onLoaded) {
+  const stem = basePath.replace(/\.\w+$/, "");
+  const exts = [".png", ".jpg", ".jpeg", ".webp"];
+  let idx = 0;
+  imgEl.onerror = () => {
+    idx++;
+    if (idx < exts.length) imgEl.src = stem + exts[idx];
+  };
+  imgEl.onload = () => { if (onLoaded) onLoaded(imgEl.src); };
+  imgEl.src = stem + exts[0];
+}
+
+function loadImageSmart(imgEl, basePath, key, onLoaded) {
+  if (db) {
+    try {
+      const tx = db.transaction("photos", "readonly");
+      const req = tx.objectStore("photos").get(key);
+      req.onsuccess = () => {
+        if (req.result) { imgEl.src = req.result; if (onLoaded) onLoaded(req.result); return; }
+        tryExtensions(imgEl, basePath, onLoaded);
+      };
+      req.onerror = () => tryExtensions(imgEl, basePath, onLoaded);
+      return;
+    } catch (_) {}
+  }
+  tryExtensions(imgEl, basePath, onLoaded);
+}
+
+function loadVehicleImages() {
+  const v = VEHICLES[currentVehicle];
+  document.getElementById("viewport").dataset.v = currentVehicle;
+  loadImageSmart(document.getElementById("imgExterior"), v.ext, getPhotoKey(currentVehicle, false));
+  loadImageSmart(document.getElementById("imgCutaway"), v.cut, getPhotoKey(currentVehicle, true));
+  loadImageSmart(document.getElementById("padRocketImg"), v.ext, getPhotoKey(currentVehicle, false));
+  renderHotspots();
+}
+
+function renderHotspots() {
+  const layer = document.getElementById("hotspotLayer");
+  layer.innerHTML = "";
+  VEHICLES[currentVehicle].coords.forEach((pt, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "hotspot" + (selectedPartIdx === idx ? " selected" : "");
+    btn.style.left = pt.x + "%";
+    btn.style.top = pt.y + "%";
+    btn.textContent = idx + 1;
+    btn.setAttribute("aria-label", `Inspect ${PARTS[idx].title}`);
+    btn.onclick = e => { e.stopPropagation(); selectPart(idx); };
+    layer.appendChild(btn);
+  });
+}
+
+function applyCamera(scale, focusIdx = selectedPartIdx) {
+  zoomScale = Math.max(1, Math.min(3.6, scale));
+  const cam = document.getElementById("cameraLayer");
+  const vp = document.getElementById("viewport");
+  const ret = document.getElementById("reticle");
+  const badge = document.getElementById("zoomBadge");
+
+  cam.style.setProperty("--zoom", zoomScale);
+  cam.classList.toggle("is-zoomed", zoomScale > 1.05);
+
+  if (zoomScale <= 1.01 || focusIdx === null) {
+    zoomScale = 1;
+    cam.style.setProperty("--zoom", 1);
+    cam.style.transform = "translate(0px, 0px) scale(1)";
+    ret.classList.remove("show");
+    badge.textContent = "1.0× • TAP 1–6 TO ZOOM";
+    return;
+  }
+  const pt = VEHICLES[currentVehicle].coords[focusIdx];
+  const vw = vp.clientWidth;
+  const vh = vp.clientHeight;
+  const targetX = (pt.x / 100) * vw;
+  const targetY = (pt.y / 100) * vh;
+  let tx = vw * 0.5 - targetX * zoomScale;
+  let ty = vh * 0.21 - targetY * zoomScale;
+  tx = Math.min(0, Math.max(vw - vw * zoomScale, tx));
+  ty = Math.min(0, Math.max(vh - vh * zoomScale, ty));
+
+  cam.style.transform = `translate(${tx}px, ${ty}px) scale(${zoomScale})`;
+  ret.style.left = pt.x + "%";
+  ret.style.top = pt.y + "%";
+  ret.classList.add("show");
+  badge.textContent = `${zoomScale.toFixed(1)}× • PART ${focusIdx + 1}: ${PARTS[focusIdx].title.toUpperCase()}`;
+}
+
+function renderCrossSectionSvg(partIdx, layerIdx) {
+  const colors = ["#38bdf8", "#fbbf24", "#34d399", "#a855f7"];
+  const activeColor = colors[layerIdx % colors.length];
+  if (partIdx === 2 || partIdx === 3) {
+    const liqColor = partIdx === 2 ? "#38bdf8" : "#f59e0b";
+    return `<svg viewBox="0 0 280 120" width="100%" height="100%">
+      <rect x="40" y="14" width="200" height="92" rx="34" fill="#0b172c" stroke="${layerIdx===0?'#fff':'#475569'}" stroke-width="${layerIdx===0?4:2}"/>
+      <rect x="52" y="24" width="176" height="72" rx="26" fill="${liqColor}" opacity="${layerIdx>=2?0.55:0.22}"/>
+      <line x1="88" y1="24" x2="88" y2="96" stroke="${layerIdx===1?'#fff':'#94a3b8'}" stroke-dasharray="6 4" stroke-width="${layerIdx===1?3.5:1.5}"/>
+      <line x1="192" y1="24" x2="192" y2="96" stroke="${layerIdx===1?'#fff':'#94a3b8'}" stroke-dasharray="6 4" stroke-width="${layerIdx===1?3.5:1.5}"/>
+      <circle cx="140" cy="60" r="14" fill="${layerIdx===3?'#a855f7':'#1e293b'}" stroke="#fff" stroke-width="2"/>
+      <text x="140" y="64" text-anchor="middle" fill="#fff" font-size="9" font-family="monospace">${partIdx===2?'LOX':'FUEL'}</text>
+    </svg>`;
+  }
+  if (partIdx === 4) {
+    return `<svg viewBox="0 0 280 120" width="100%" height="100%">
+      <circle cx="140" cy="60" r="46" fill="#0f172a" stroke="${layerIdx===0?'#38bdf8':'#475569'}" stroke-width="${layerIdx===0?4:2}"/>
+      <circle cx="140" cy="60" r="30" fill="#1e293b" stroke="${layerIdx===1?'#f59e0b':'#64748b'}" stroke-width="${layerIdx===1?4:2}" stroke-dasharray="10 5"/>
+      <g transform="translate(140,60)">
+        <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="1.4s" repeatCount="indefinite" additive="sum"/>
+        <path d="M-20,0 L20,0 M0,-20 L0,20 M-14,-14 L14,14 M-14,14 L14,-14" stroke="${layerIdx===2?'#34d399':'#7dd3fc'}" stroke-width="3.5" stroke-linecap="round"/>
+      </g>
+      <circle cx="140" cy="60" r="7" fill="#fff"/>
+    </svg>`;
+  }
+  if (partIdx === 5) {
+    return `<svg viewBox="0 0 280 120" width="100%" height="100%">
+      <path d="M90,14 L115,44 L70,108 L210,108 L165,44 L190,14 Z" fill="#1e293b" stroke="${layerIdx===0?'#fff':'#64748b'}" stroke-width="${layerIdx===0?4:2}"/>
+      <path d="M100,18 L122,44 L86,104 L194,104 L158,44 L180,18 Z" fill="none" stroke="${layerIdx===1?'#38bdf8':'#334155'}" stroke-width="${layerIdx===1?4:2}" stroke-dasharray="5 3"/>
+      <path d="M126,44 L106,104 L174,104 L154,44 Z" fill="url(#exhaustGrad)" opacity="${layerIdx===2?0.95:0.45}"/>
+      <defs><linearGradient id="exhaustGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="45%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#ef4444" stop-opacity="0.1"/></linearGradient></defs>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 280 120" width="100%" height="100%">
+    <ellipse cx="140" cy="60" rx="100" ry="46" fill="#0f172a" stroke="${layerIdx===0?activeColor:'#475569'}" stroke-width="${layerIdx===0?4:2}"/>
+    <ellipse cx="140" cy="60" rx="70" ry="32" fill="#172554" stroke="${layerIdx===1?activeColor:'#64748b'}" stroke-width="${layerIdx===1?4:2}" stroke-dasharray="6 3"/>
+    <ellipse cx="140" cy="60" rx="38" ry="18" fill="${layerIdx===2?'#0ea5e9':'#1e293b'}" stroke="${layerIdx===2?'#fff':'#94a3b8'}" stroke-width="2.5"/>
+    <text x="140" y="64" text-anchor="middle" fill="#fff" font-size="9" font-family="monospace">CORE</text>
+  </svg>`;
+}
+
+function updateInspectorMode() {
+  const isMacro = inspectorMode === "macro";
+  document.getElementById("modeMacro").classList.toggle("active", isMacro);
+  document.getElementById("modeDiagram").classList.toggle("active", !isMacro);
+  document.getElementById("macroStage").style.display = isMacro ? "block" : "none";
+  document.getElementById("shSvg").style.display = isMacro ? "none" : "grid";
+}
+
+function updateLayerUI() {
+  const part = PARTS[selectedPartIdx];
+  const layer = part.layers[peelIdx];
+  document.getElementById("shLayerCount").textContent = `Layer ${peelIdx + 1} / ${part.layers.length}`;
+  document.getElementById("shLayerName").textContent = layer.name;
+  document.getElementById("shLayerDesc").textContent = layer.desc;
+  document.getElementById("spThick").textContent = layer.thick;
+  document.getElementById("spTemp").textContent = layer.temp;
+  document.getElementById("spPress").textContent = layer.press;
+  document.getElementById("shSvg").innerHTML = renderCrossSectionSvg(selectedPartIdx, peelIdx);
+
+  // Move pulsing radar beacon on the photorealistic macro photo to the active layer
+  const beacon = document.getElementById("macroBeacon");
+  beacon.style.left = layer.pin.x + "%";
+  beacon.style.top = layer.pin.y + "%";
+}
+
+function selectPart(idx) {
+  selectedPartIdx = idx;
+  peelIdx = 0;
+  renderHotspots();
+  applyCamera(2.6, idx);
+
+  const part = PARTS[idx];
+  document.getElementById("shBadge").textContent = `PART ${idx + 1} OF 6 • ${part.layers.length} LAYERS`;
+  document.getElementById("shTitle").textContent = part.title;
+  document.getElementById("shFact").innerHTML = `<strong>Real-World Fact:</strong> ${part.fact}`;
+  document.getElementById("macroFx").dataset.fx = part.fx;
+
+  const macroImg = document.getElementById("macroImg");
+  const saveLink = document.getElementById("btnMacroSave");
+  const fname = part.macro.split("/").pop();
+  saveLink.download = fname;
+  saveLink.href = part.macro;
+  loadImageSmart(macroImg, part.macro, getMacroKey(part.id), src => {
+    saveLink.href = src;
+  });
+
+  const slider = document.getElementById("peelSlider");
+  slider.max = part.layers.length - 1;
+  slider.value = 0;
+  updateInspectorMode();
+  updateLayerUI();
+
+  document.getElementById("bottomSheet").classList.add("open");
+  document.getElementById("sheetBackdrop").classList.add("open");
+}
+
+function closeSheet() {
+  document.getElementById("bottomSheet").classList.remove("open");
+  document.getElementById("sheetBackdrop").classList.remove("open");
+}
+
+// Lightbox for zoomed macro photo
+function setLightboxZoom(levelBtnId, scale) {
+  document.getElementById("lbImg").style.transform = `scale(${scale})`;
+  ["lbZ1", "lbZ2", "lbZ3"].forEach(id => {
+    document.getElementById(id).classList.toggle("active", id === levelBtnId);
+  });
+}
+function openLightbox() {
+  const part = PARTS[selectedPartIdx];
+  const src = document.getElementById("macroImg").currentSrc || document.getElementById("macroImg").src;
+  const lbImg = document.getElementById("lbImg");
+  lbImg.src = src;
+  setLightboxZoom("lbZ1", 1);
+  document.getElementById("lbTitle").textContent = `${part.title} — Macro Cutaway`;
+  const dl = document.getElementById("lbDownload");
+  dl.href = src;
+  dl.download = part.macro.split("/").pop();
+  document.getElementById("lightbox").classList.add("open");
+}
+document.getElementById("macroImg").onclick = openLightbox;
+document.getElementById("btnMacroZoom").onclick = e => { e.stopPropagation(); openLightbox(); };
+document.getElementById("btnMacroSave").onclick = e => e.stopPropagation();
+document.getElementById("lbClose").onclick = () => document.getElementById("lightbox").classList.remove("open");
+document.getElementById("lbZ1").onclick = () => setLightboxZoom("lbZ1", 1);
+document.getElementById("lbZ2").onclick = () => setLightboxZoom("lbZ2", 2);
+document.getElementById("lbZ3").onclick = () => setLightboxZoom("lbZ3", 3);
+
+// Swap macro photo in-app
+document.getElementById("btnMacroSwap").onclick = e => { e.stopPropagation(); document.getElementById("macroFileInput").click(); };
+document.getElementById("macroFileInput").onchange = e => {
+  const file = e.target.files[0];
+  if (!file || selectedPartIdx === null) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const dataUrl = reader.result;
+    const part = PARTS[selectedPartIdx];
+    if (db) {
+      const tx = db.transaction("photos", "readwrite");
+      tx.objectStore("photos").put(dataUrl, getMacroKey(part.id));
+    }
+    document.getElementById("macroImg").src = dataUrl;
+    document.getElementById("btnMacroSave").href = dataUrl;
+  };
+  reader.readAsDataURL(file);
+};
+
+// Event Listeners - Anatomy
+document.querySelectorAll("#vehiclePills .pill-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#vehiclePills .pill-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentVehicle = btn.dataset.v;
+    selectedPartIdx = null;
+    closeSheet();
+    applyCamera(1, null);
+    loadVehicleImages();
+  };
+});
+
+function setCutaway(cut) {
+  isCutaway = cut;
+  document.getElementById("btnExterior").classList.toggle("active", !cut);
+  document.getElementById("btnCutaway").classList.toggle("active", cut);
+  document.getElementById("imgExterior").classList.toggle("hidden-view", cut);
+  document.getElementById("imgCutaway").classList.toggle("hidden-view", !cut);
+}
+document.getElementById("btnExterior").onclick = () => setCutaway(false);
+document.getElementById("btnCutaway").onclick = () => setCutaway(true);
+document.getElementById("shToggleCut").onclick = () => setCutaway(!isCutaway);
+document.getElementById("modeMacro").onclick = () => { inspectorMode = "macro"; updateInspectorMode(); };
+document.getElementById("modeDiagram").onclick = () => { inspectorMode = "diagram"; updateInspectorMode(); };
+
+document.getElementById("zoomIn").onclick = () => applyCamera(zoomScale + 0.5, selectedPartIdx ?? 2);
+document.getElementById("zoomOut").onclick = () => applyCamera(zoomScale - 0.5, selectedPartIdx);
+document.getElementById("zoomReset").onclick = () => { selectedPartIdx = null; renderHotspots(); applyCamera(1, null); closeSheet(); };
+document.getElementById("shClose").onclick = closeSheet;
+document.getElementById("sheetBackdrop").onclick = closeSheet;
+document.getElementById("shPrev").onclick = () => selectPart((selectedPartIdx + PARTS.length - 1) % PARTS.length);
+document.getElementById("shNext").onclick = () => selectPart((selectedPartIdx + 1) % PARTS.length);
+document.getElementById("peelSlider").oninput = e => { peelIdx = Number(e.target.value); updateLayerUI(); };
+
+document.getElementById("btnUpload").onclick = () => document.getElementById("fileInput").click();
+document.getElementById("fileInput").onchange = e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const dataUrl = reader.result;
+    const key = getPhotoKey(currentVehicle, isCutaway);
+    if (db) {
+      const tx = db.transaction("photos", "readwrite");
+      tx.objectStore("photos").put(dataUrl, key);
+    }
+    document.getElementById(isCutaway ? "imgCutaway" : "imgExterior").src = dataUrl;
+    if (!isCutaway) document.getElementById("padRocketImg").src = dataUrl;
+  };
+  reader.readAsDataURL(file);
+};
+
+// Thrust Lab + High-FPS HTML5 Canvas Particle System (Core Flame, Mach Shock Diamonds, Billowing Pad Smoke)
+let activeTab = "anatomy";
+let engineFiring = false;
+let engineTwr = 1.41;
+let launchTimerA = null;
+let launchTimerB = null;
+let canvasRaf = null;
+let smokeParticles = [];
+let flameParticles = [];
+
+const padBoxEl = document.getElementById("padBox");
+const thrustCanvas = document.getElementById("thrustCanvas");
+const ctx = thrustCanvas.getContext("2d");
+
+function resizeThrustCanvas() {
+  const w = padBoxEl.clientWidth || 360;
+  const h = padBoxEl.clientHeight || 270;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  thrustCanvas.width = Math.round(w * dpr);
+  thrustCanvas.height = Math.round(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { w, h };
+}
+
+function getNozzleOrigin(boxW, boxH) {
+  const boxRect = padBoxEl.getBoundingClientRect();
+  const wrapRect = document.getElementById("padRocketWrap").getBoundingClientRect();
+  if (!boxRect.width || !wrapRect.width) {
+    return { x: boxW * 0.5, y: boxH - 36 };
+  }
+  const ny = VEHICLES[currentVehicle].nozzleY || 0.90;
+  return {
+    x: wrapRect.left - boxRect.left + wrapRect.width * 0.5,
+    y: wrapRect.top - boxRect.top + wrapRect.height * ny
+  };
+}
+
+function drawExhaustAndDiamonds(originX, originY, maxY, intensity, time) {
+  const plumeLen = Math.max(42, Math.min(185, (maxY - originY + 55) * (0.65 + 0.35 * intensity)));
+  const coreW = 11 + intensity * 7;
+  const flicker = 0.9 + Math.sin(time * 0.045) * 0.08 + Math.cos(time * 0.072) * 0.06;
+
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+
+  // Soft outer amber glow halo
+  const halo = ctx.createRadialGradient(originX, originY + plumeLen * 0.25, 2, originX, originY + plumeLen * 0.32, coreW * 3.8);
+  halo.addColorStop(0, "rgba(255, 244, 214, 0.72)");
+  halo.addColorStop(0.35, "rgba(251, 146, 60, 0.42)");
+  halo.addColorStop(0.7, "rgba(234, 88, 12, 0.14)");
+  halo.addColorStop(1, "rgba(234, 88, 12, 0)");
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.ellipse(originX, originY + plumeLen * 0.3, coreW * 2.5, plumeLen * 0.65, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Main supersonic plume cone
+  const grad = ctx.createLinearGradient(originX, originY, originX, originY + plumeLen * flicker);
+  grad.addColorStop(0, "rgba(255, 255, 255, 0.96)");
+  grad.addColorStop(0.22, "rgba(254, 240, 138, 0.9)");
+  grad.addColorStop(0.55, "rgba(249, 115, 22, 0.65)");
+  grad.addColorStop(1, "rgba(239, 68, 68, 0)");
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(originX - coreW * 0.68, originY);
+  ctx.quadraticCurveTo(originX - coreW * 1.15, originY + plumeLen * 0.38, originX, originY + plumeLen * flicker);
+  ctx.quadraticCurveTo(originX + coreW * 1.15, originY + plumeLen * 0.38, originX + coreW * 0.68, originY);
+  ctx.closePath();
+  ctx.fill();
+
+  // Crisp Mach shock diamonds along exhaust axis
+  const diamonds = 4;
+  for (let i = 0; i < diamonds; i++) {
+    const dy = originY + 11 + i * (14 + intensity * 4.5);
+    if (dy > originY + plumeLen * flicker - 8) break;
+    const dw = coreW * (0.56 - i * 0.085);
+    const dh = 6.5 - i * 0.65;
+    const alpha = (0.92 - i * 0.16) * (0.88 + Math.sin(time * 0.06 + i * 1.3) * 0.12);
+    ctx.fillStyle = `rgba(255, 252, 240, ${alpha})`;
+    ctx.beginPath();
+    ctx.moveTo(originX, dy - dh);
+    ctx.lineTo(originX + dw, dy);
+    ctx.lineTo(originX, dy + dh);
+    ctx.lineTo(originX - dw, dy);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  ctx.restore();
+}
+
+function tickThrustCanvas(time) {
+  if (!fxEnabled || activeTab !== "thrust") {
+    canvasRaf = null;
+    return;
+  }
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = thrustCanvas.width / dpr || padBoxEl.clientWidth || 360;
+  const h = thrustCanvas.height / dpr || padBoxEl.clientHeight || 270;
+  if (Math.abs((padBoxEl.clientWidth || 360) - w) > 2) resizeThrustCanvas();
+
+  ctx.clearRect(0, 0, w, h);
+  const deckY = h - 22;
+  const origin = getNozzleOrigin(w, h);
+  const intensity = Math.max(0.55, Math.min(1.6, engineTwr));
+
+  // Ambient cryogenic LOX vent mist on the pad even before ignition
+  if (!engineFiring && Math.random() < 0.2) {
+    smokeParticles.push({
+      x: origin.x + (Math.random() - 0.5) * 26,
+      y: origin.y - 80 - Math.random() * 65,
+      vx: (Math.random() > 0.35 ? 1 : -1) * (0.35 + Math.random() * 0.45),
+      vy: -0.15 - Math.random() * 0.25,
+      r: 8 + Math.random() * 8,
+      grow: 0.14,
+      life: 0,
+      maxLife: 1.0,
+      decay: 0.012 + Math.random() * 0.008,
+      kind: "vapor"
+    });
+  }
+
+  if (engineFiring) {
+    // Emit crisp spark/flame embers
+    const sparkCount = Math.round(3 * intensity);
+    for (let i = 0; i < sparkCount; i++) {
+      flameParticles.push({
+        x: origin.x + (Math.random() - 0.5) * 14,
+        y: origin.y + Math.random() * 8,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: 3.4 + Math.random() * 3.8 * intensity,
+        r: 2 + Math.random() * 3.5,
+        alpha: 0.95,
+        decay: 0.04 + Math.random() * 0.03
+      });
+    }
+    // Emit billowing launchpad steam/smoke clouds blasted sideways from trench
+    const smokeBurst = origin.y > -40 ? 4 : 1;
+    for (let i = 0; i < smokeBurst; i++) {
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      const spread = Math.max(0, Math.min(1, (deckY - origin.y) / 220));
+      smokeParticles.push({
+        x: w * 0.5 + dir * (4 + Math.random() * 18),
+        y: deckY - 2 + Math.random() * 12,
+        vx: dir * (1.8 + Math.random() * 3.6 * intensity),
+        vy: -(0.35 + Math.random() * 1.35 * (1 - spread * 0.45)),
+        r: 12 + Math.random() * 14,
+        grow: 0.45 + Math.random() * 0.4,
+        life: 0,
+        maxLife: 1.0,
+        decay: 0.013 + Math.random() * 0.01,
+        kind: "smoke",
+        warm: Math.random() < 0.42
+      });
+    }
+
+    drawExhaustAndDiamonds(origin.x, origin.y, deckY, intensity, time);
+  }
+
+  // Update & draw billowing smoke / steam / vapor clouds
+  for (let i = smokeParticles.length - 1; i >= 0; i--) {
+    const p = smokeParticles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.r += p.grow;
+    p.vx *= 0.985;
+    p.life += p.decay;
+    if (p.life >= p.maxLife) {
+      smokeParticles.splice(i, 1);
+      continue;
+    }
+    const fade = Math.sin((1 - p.life) * Math.PI * 0.5) * (p.kind === "vapor" ? 0.16 : 0.48);
+    const rg = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.r);
+    if (p.kind === "smoke" && p.warm) {
+      rg.addColorStop(0, `rgba(255, 224, 178, ${fade * 0.85})`);
+      rg.addColorStop(0.45, `rgba(203, 213, 225, ${fade * 0.65})`);
+      rg.addColorStop(1, "rgba(100, 116, 139, 0)");
+    } else if (p.kind === "vapor") {
+      rg.addColorStop(0, `rgba(219, 234, 254, ${fade})`);
+      rg.addColorStop(1, "rgba(186, 230, 253, 0)");
+    } else {
+      rg.addColorStop(0, `rgba(241, 245, 249, ${fade})`);
+      rg.addColorStop(0.55, `rgba(148, 163, 184, ${fade * 0.55})`);
+      rg.addColorStop(1, "rgba(71, 85, 105, 0)");
+    }
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Update & draw hot sparks/embers deflected along deck
+  ctx.save();
+  ctx.globalCompositeOperation = "lighter";
+  for (let i = flameParticles.length - 1; i >= 0; i--) {
+    const f = flameParticles[i];
+    f.x += f.vx;
+    f.y += f.vy;
+    if (f.y >= deckY) {
+      f.y = deckY;
+      f.vy *= -0.15;
+      f.vx += (f.x < w * 0.5 ? -1 : 1) * (1.8 + Math.random() * 2.2);
+    }
+    f.alpha -= f.decay;
+    if (f.alpha <= 0) {
+      flameParticles.splice(i, 1);
+      continue;
+    }
+    ctx.fillStyle = `rgba(253, 186, 116, ${f.alpha})`;
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  canvasRaf = requestAnimationFrame(tickThrustCanvas);
+}
+
+function startThrustCanvasLoop() {
+  if (!fxEnabled || activeTab !== "thrust" || canvasRaf !== null) return;
+  resizeThrustCanvas();
+  canvasRaf = requestAnimationFrame(tickThrustCanvas);
+}
+
+function updateThrust() {
+  const burn = Number(document.getElementById("slBurn").value);
+  const vel = Number(document.getElementById("slVel").value);
+  const mass = Number(document.getElementById("slMass").value);
+  const thrustKn = (burn * vel) / 1000;
+  const weightKn = mass * 9.81;
+  const twr = thrustKn / weightKn;
+  engineTwr = twr;
+  document.getElementById("valBurn").textContent = burn.toLocaleString() + " kg/s";
+  document.getElementById("valVel").textContent = vel.toLocaleString() + " m/s";
+  document.getElementById("valMass").textContent = mass + " tons";
+  document.getElementById("telThrust").textContent = Math.round(thrustKn).toLocaleString() + " kN";
+  document.getElementById("telWeight").textContent = Math.round(weightKn).toLocaleString() + " kN";
+  const twrEl = document.getElementById("telTwr");
+  twrEl.textContent = twr.toFixed(2);
+  twrEl.style.color = twr > 1 ? "#34d399" : "#f43f5e";
+  return twr;
+}
+["slBurn", "slVel", "slMass"].forEach(id => document.getElementById(id).oninput = updateThrust);
+
+document.getElementById("btnLaunch").onclick = () => {
+  clearTimeout(launchTimerA);
+  clearTimeout(launchTimerB);
+  const twr = updateThrust();
+  const wrap = document.getElementById("padRocketWrap");
+  const flame = document.getElementById("padFlame");
+  const msg = document.getElementById("launchMsg");
+  wrap.classList.remove("liftoff", "shake");
+  void wrap.offsetWidth; // reset animation cleanly on rapid re-taps
+  flame.classList.add("on");
+  engineFiring = true;
+  if (fxEnabled) startThrustCanvasLoop();
+
+  if (twr > 1.0) {
+    msg.style.color = "#34d399";
+    msg.textContent = `LIFTOFF! TWR = ${twr.toFixed(2)} — Thrust exceeds gravity!`;
+    launchTimerA = setTimeout(() => wrap.classList.add("liftoff"), 220);
+    launchTimerB = setTimeout(() => {
+      wrap.classList.remove("liftoff");
+      flame.classList.remove("on");
+      engineFiring = false;
+    }, 2800);
+  } else {
+    msg.style.color = "#f43f5e";
+    msg.textContent = `PAD ABORT! TWR = ${twr.toFixed(2)} — Too heavy to lift off.`;
+    wrap.classList.add("shake");
+    launchTimerB = setTimeout(() => {
+      wrap.classList.remove("shake");
+      flame.classList.remove("on");
+      engineFiring = false;
+    }, 1700);
+  }
+};
+
+// Staging
+let flyTimer = null;
+function updateStaging(pct) {
+  const alt = Math.round((pct / 100) * 200);
+  const vel = ((pct / 100) * 7.8).toFixed(1);
+  document.getElementById("stPct").textContent = pct + "%";
+  document.getElementById("stAlt").textContent = alt + " km";
+  document.getElementById("stVel").textContent = vel + " km/s";
+  document.getElementById("stStage").textContent = alt < 72 ? "Stage 1" : "Stage 2";
+  const status = document.getElementById("stageStatus");
+  if (alt === 0) status.textContent = "PAD • T+0s";
+  else if (alt < 14) status.textContent = "LIFTOFF • MAX THRUST";
+  else if (alt < 72) status.textContent = "PASSING MAX-Q • GRAVITY TURN";
+  else if (alt < 110) status.textContent = "STAGE 1 SEPARATED • STAGE 2 BURN";
+  else if (alt < 195) status.textContent = "FAIRING JETTISONED • VACUUM BURN";
+  else status.textContent = "ORBITAL INSERTION • 7.8 km/s LEO";
+  const dot = document.getElementById("flightRocket");
+  dot.style.left = (8 + pct * 0.78) + "%";
+  dot.style.bottom = (10 + Math.sin((pct/100)*Math.PI*0.5)*72) + "%";
+  document.getElementById("ms1").classList.toggle("reached", alt >= 14);
+  document.getElementById("ms2").classList.toggle("reached", alt >= 72);
+  document.getElementById("ms3").classList.toggle("reached", alt >= 110);
+  document.getElementById("ms4").classList.toggle("reached", alt >= 195);
+}
+document.getElementById("slFlight").oninput = e => { clearInterval(flyTimer); updateStaging(Number(e.target.value)); };
+document.getElementById("btnAutoFly").onclick = () => {
+  clearInterval(flyTimer);
+  let p = 0;
+  document.getElementById("slFlight").value = 0;
+  updateStaging(0);
+  flyTimer = setInterval(() => {
+    p += 2;
+    if (p > 100) { clearInterval(flyTimer); return; }
+    document.getElementById("slFlight").value = p;
+    updateStaging(p);
+  }, 60);
+};
+document.getElementById("slRatio").oninput = e => {
+  const r = Number(e.target.value);
+  document.getElementById("eqRatio").textContent = r.toFixed(1) + "×";
+  document.getElementById("eqDv").textContent = Math.round(3300 * Math.log(r)).toLocaleString() + " m/s";
+};
+
+document.querySelectorAll(".flip-card").forEach(card => {
+  card.onclick = () => {
+    const f = card.dataset.flipped === "1";
+    card.dataset.flipped = f ? "0" : "1";
+    card.classList.toggle("flipped", !f);
+    card.querySelector(".front").style.display = f ? "block" : "none";
+    card.querySelector(".back").style.display = f ? "none" : "block";
+  };
+});
+
+function renderQuiz() {
+  const box = document.getElementById("quizContainer");
+  box.innerHTML = "";
+  QUIZ.forEach(item => {
+    const wrap = document.createElement("div");
+    wrap.style.marginBottom = "14px";
+    wrap.innerHTML = `<div style="font-size:13px;font-weight:700;margin-bottom:8px;">${item.q}</div>`;
+    const exp = document.createElement("div");
+    exp.className = "quiz-exp"; exp.style.display = "none"; exp.textContent = item.exp;
+    item.opts.forEach((opt, oi) => {
+      const btn = document.createElement("button");
+      btn.className = "quiz-opt"; btn.textContent = opt;
+      btn.onclick = () => {
+        wrap.querySelectorAll(".quiz-opt").forEach((b, bi) => {
+          b.disabled = true;
+          if (bi === item.ans) b.classList.add("correct");
+          else if (bi === oi) b.classList.add("wrong");
+        });
+        exp.style.display = "block";
+      };
+      wrap.appendChild(btn);
+    });
+    wrap.appendChild(exp);
+    box.appendChild(wrap);
+  });
+}
+
+document.querySelectorAll(".nav-btn").forEach(btn => {
+  btn.onclick = () => {
+    activeTab = btn.dataset.tab;
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    document.getElementById("tab-" + activeTab).classList.add("active");
+    closeSheet();
+    if (activeTab === "thrust") startThrustCanvasLoop();
+  };
+});
+
+window.addEventListener("resize", () => {
+  if (activeTab === "thrust") resizeThrustCanvas();
+  if (selectedPartIdx !== null && zoomScale > 1.01) applyCamera(zoomScale, selectedPartIdx);
+});
+
+applyFxState();
+loadVehicleImages();
+updateThrust();
+updateStaging(0);
+renderQuiz();
+</script>
+</body>
+</html>
